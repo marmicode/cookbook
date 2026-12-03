@@ -1,4 +1,4 @@
-import { test as base, expect, Locator } from '@playwright/test';
+import { test as base, expect, Locator, Page } from '@playwright/test';
 
 const test = base.extend<{
   setUp: () => {
@@ -95,15 +95,56 @@ test('footer newsletter registration submit button is enabled when email is vali
   await page.goto('/angular/testing/fake-it-till-you-mock-it');
   await page.getByLabel('Email address').fill('kitchen@marmicode.io');
 
-  await expect
-    .soft(page.getByRole('form', { name: 'Newsletter registration form' }))
-    .toHaveAttribute(
-      'action',
-      'https://marmicode.us3.list-manage.com/subscribe/post?u=915d6ba70c9c00912ba326214&id=71255f30c7&f_id=00dbc1e5f0',
-    );
-  await expect
-    .soft(page.getByRole('button', { name: 'NOTIFY ME' }))
-    .toBeEnabled();
+  await expect(page.getByRole('button', { name: 'NOTIFY ME' })).toBeEnabled();
+});
+
+test('footer newsletter registration subscribes via Mailchimp API without leaving the page', async ({
+  context,
+  page,
+  setUp,
+}) => {
+  const requestUrls = await mockMailchimp(page, {
+    result: 'success',
+    msg: 'Almost finished... We need to confirm your email address.',
+  });
+  const { newsletterFooterForm } = setUp();
+
+  await newsletterFooterForm
+    .getByLabel('Email address')
+    .fill('kitchen@marmicode.io');
+  await newsletterFooterForm.getByRole('button', { name: 'NOTIFY ME' }).click();
+
+  await expect(
+    page.getByRole('status').filter({ hasText: 'confirm your subscription' }),
+  ).toBeVisible();
+  expect(context.pages()).toHaveLength(1);
+
+  const url = new URL(requestUrls[0]);
+  expect.soft(url.pathname).toBe('/subscribe/post-json');
+  expect.soft(url.searchParams.get('u')).toBe('915d6ba70c9c00912ba326214');
+  expect.soft(url.searchParams.get('id')).toBe('71255f30c7');
+  expect.soft(url.searchParams.get('EMAIL')).toBe('kitchen@marmicode.io');
+  expect.soft(url.searchParams.get('tags')).toBe('10770715');
+});
+
+test('footer newsletter registration shows Mailchimp errors inline', async ({
+  page,
+  setUp,
+}) => {
+  await mockMailchimp(page, {
+    result: 'error',
+    msg: 'kitchen@marmicode.io is already subscribed to list Marmicode.',
+  });
+  const { newsletterFooterForm } = setUp();
+
+  await newsletterFooterForm
+    .getByLabel('Email address')
+    .fill('kitchen@marmicode.io');
+  await newsletterFooterForm.getByRole('button', { name: 'NOTIFY ME' }).click();
+
+  await expect(newsletterFooterForm.getByRole('alert')).toHaveText(
+    /already subscribed/,
+  );
 });
 
 /**
@@ -113,7 +154,7 @@ test('footer newsletter registration submit button is enabled when email is vali
 test(
   'newsletter toast subscribes user',
   { tag: ['@manual'] },
-  async ({ context, setUp }) => {
+  async ({ page, setUp }) => {
     const { newsletterToast, scrollViewportHeightTimes } = setUp();
 
     await scrollViewportHeightTimes(2.5);
@@ -125,11 +166,7 @@ test(
       .fill('kitchen@marmicode.io');
     await newsletterToast.getByRole('button', { name: 'NOTIFY ME' }).click();
 
-    await expect.poll(() => context.pages().length).toBe(2);
-    const secondPage = context.pages()[1];
-    await expect(
-      secondPage.getByText('Your subscription to our list has been confirmed.'),
-    ).toBeVisible();
+    await expect(page.getByRole('status')).toBeVisible();
   },
 );
 
@@ -140,7 +177,7 @@ test(
 test(
   'footer newsletter registration works',
   { tag: ['@manual'] },
-  async ({ context, setUp }) => {
+  async ({ page, setUp }) => {
     const { newsletterFooterForm } = setUp();
     await newsletterFooterForm
       .getByLabel('Email address')
@@ -149,10 +186,25 @@ test(
       .getByRole('button', { name: 'NOTIFY ME' })
       .click();
 
-    await expect.poll(() => context.pages().length).toBe(2);
-    const secondPage = context.pages()[1];
-    await expect(
-      secondPage.getByText('Your subscription to our list has been confirmed.'),
-    ).toBeVisible();
+    await expect(page.getByRole('status')).toBeVisible();
   },
 );
+
+async function mockMailchimp(
+  page: Page,
+  response: { result: 'success' | 'error'; msg: string },
+): Promise<string[]> {
+  const requestUrls: string[] = [];
+  await page.route(
+    'https://marmicode.us3.list-manage.com/subscribe/post-json?**',
+    async (route) => {
+      const url = new URL(route.request().url());
+      requestUrls.push(url.toString());
+      await route.fulfill({
+        contentType: 'application/javascript',
+        body: `${url.searchParams.get('c')}(${JSON.stringify(response)});`,
+      });
+    },
+  );
+  return requestUrls;
+}
