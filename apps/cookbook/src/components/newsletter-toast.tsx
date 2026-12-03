@@ -13,12 +13,12 @@ export function NewsletterToast(): ReactNode {
     bottomHideVh: bottomHideThresholdVh,
   });
   const [isClosed, setIsClosed] = useState(false);
+  /* Evaluated once so that subscribing keeps the confirmation visible. */
+  const [shouldShowPrompt] = useState(() =>
+    userPreferencesRepository.shouldShowNewsletterPrompt(),
+  );
 
-  if (
-    !userPreferencesRepository.shouldShowNewsletterPrompt() ||
-    !isVisibleForScroll ||
-    isClosed
-  ) {
+  if (!shouldShowPrompt || !isVisibleForScroll || isClosed) {
     return null;
   }
 
@@ -27,10 +27,9 @@ export function NewsletterToast(): ReactNode {
     setIsClosed(true);
   };
 
-  const handleSubmit = () => {
+  /* Keep the toast open so the reader can see the confirmation message. */
+  const handleSubscribed = () =>
     userPreferencesRepository.rememberNewsletterSubscribed();
-    setIsClosed(true);
-  };
 
   return (
     <aside
@@ -46,7 +45,7 @@ export function NewsletterToast(): ReactNode {
       >
         ×
       </button>
-      <NewsletterForm onSubmit={handleSubmit} />
+      <NewsletterForm onSubscribed={handleSubscribed} />
     </aside>
   );
 }

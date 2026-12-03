@@ -87,3 +87,32 @@
   font-size: 1rem;
   color: var(--ifm-color-emphasis-600);
 }
+
+.success,
+.error {
+  margin: 0.5rem 0 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 0.375rem;
+  font-size: 0.95rem;
+}
+
+.success {
+  color: var(--ifm-color-success-darkest);
+  background: var(--ifm-color-success-contrast-background);
+  border: 1px solid var(--ifm-color-success-light);
+}
+
+[data-theme='dark'] .success {
+  color: var(--ifm-color-success-lightest);
+}
+
+.error {
+  margin: 0;
+  color: var(--ifm-color-danger-darkest);
+  background: var(--ifm-color-danger-contrast-background);
+  border: 1px solid var(--ifm-color-danger-light);
+}
+
+[data-theme='dark'] .error {
+  color: var(--ifm-color-danger-lightest);
+}
