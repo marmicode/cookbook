@@ -22,4 +22,8 @@ You'll learn how to write tests that are fast, readable, and resilient. You'll e
 
 Many teams only realize the cost of skipping these practices after months or years of pain. Lucky you! You found this resource, so you won't have to.
 
+:::tip Using a coding agent?
+Give it the [Pragmatic Angular Testing skill](/angular/testing/agent-skills) so it writes, fixes, and reviews tests following this cookbook automatically.
+:::
+
 <DocCardList items={useDocsSidebar().items.slice(1)}/>

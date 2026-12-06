@@ -2,7 +2,6 @@
 title: How to Test Debounce Timing
 description: Test debounce timing behavior in Angular tests using Vitest fake timers in manual mode to assert that actions fire at the right time.
 sidebar_label: How to Test Debounce
-sidebar_class_name: new-chapter
 slug: /angular/testing/how-to-test-debounce
 ---
 
