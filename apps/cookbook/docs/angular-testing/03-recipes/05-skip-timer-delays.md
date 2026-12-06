@@ -2,7 +2,6 @@
 title: How to Skip Debounce and Timer Delays
 description: Instantly skip debounce, throttle, and other timer delays in Angular tests using Vitest fake timers in "fast-forward" mode.
 sidebar_label: How to Skip Timer Delays
-sidebar_class_name: new-chapter
 slug: /angular/testing/how-to-skip-timer-delays
 ---
 

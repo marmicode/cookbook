@@ -134,6 +134,10 @@ const config: Config = {
               href: 'https://marmicode.io/workshops',
             },
             {
+              label: '🤖 Agent Skills',
+              to: '/angular/testing/agent-skills',
+            },
+            {
               label: '📚 Blog',
               href: 'https://marmicode.io/learn/everything',
             },

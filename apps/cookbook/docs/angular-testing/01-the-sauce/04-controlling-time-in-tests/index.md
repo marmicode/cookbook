@@ -2,7 +2,6 @@
 title: Controlling Time in Tests
 description: Understand why time-based behavior is challenging to test and how fake timers and dynamic timing configuration address different scenarios.
 sidebar_label: Controlling Time in Tests
-sidebar_class_name: new-chapter
 slug: /angular/testing/controlling-time-in-tests
 toc_max_heading_level: 4
 ---
