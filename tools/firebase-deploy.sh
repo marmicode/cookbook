@@ -22,5 +22,14 @@ if [ "$BRANCH" = "main" ]; then
   firebase deploy --only "hosting:$PROJECT_NAME"
 else
   echo "🚀 Deploying to preview channel: $CHANNEL..."
-  firebase hosting:channel:deploy "$CHANNEL" --expires 7d --only "$PROJECT_NAME"
+  OUTPUT=$(firebase hosting:channel:deploy "$CHANNEL" --expires 7d --only "$PROJECT_NAME" --json)
+  URL=$(printf '%s' "$OUTPUT" | jq -r '.result | to_entries[0].value.url // empty')
+  echo "🔗 Preview URL: $URL"
+
+  if [ -n "$GITHUB_STEP_SUMMARY" ] && [ -n "$URL" ]; then
+    {
+      echo "### 🚀 Preview deployed ($PROJECT_NAME)"
+      echo "$URL"
+    } >> "$GITHUB_STEP_SUMMARY"
+  fi
 fi
